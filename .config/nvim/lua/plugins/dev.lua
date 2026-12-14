@@ -11,12 +11,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
     })
     vim.keymap.set("n", "K", vim.lsp.buf.hover, { silent = true, buffer = vim.api.nvim_get_current_buf() })
 
+    local function show_float(_, bufnr)
+      vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+    end
+
     vim.keymap.set("n", "]x", function()
-      vim.diagnostic.jump({ count = 1, float = true })
-    end, { desc = "Previous warning" })
+      vim.diagnostic.jump({ count = 1, on_jump = show_float })
+    end, { desc = "Next warning" })
 
     vim.keymap.set("n", "[x", function()
-      vim.diagnostic.jump({ count = -1, float = true })
+      vim.diagnostic.jump({ count = -1, on_jump = show_float })
     end, { desc = "Previous warning" })
 
     vim.keymap.set("i", "<M-CR>", vim.lsp.buf.code_action, { desc = "Code Actions" })
@@ -164,6 +168,9 @@ return {
       vim.lsp.enable("lua_ls")
       vim.lsp.enable("clangd")
       vim.lsp.enable("zls")
+      vim.lsp.enable("vtsls")
+      vim.lsp.enable("yamlls")
+      vim.lsp.enable("bashls")
     end,
   },
   {

@@ -1,48 +1,64 @@
+-- Diagnostics navigation (works with or without a language server)
+local function diagnostic_jump(count)
+  vim.diagnostic.jump({
+    count = count,
+    on_jump = function(diagnostic, bufnr)
+      if diagnostic then
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+      end
+    end,
+  })
+end
+
+vim.keymap.set("n", "]x", function()
+  diagnostic_jump(1)
+end, { desc = "Next diagnostic" })
+
+vim.keymap.set("n", "[x", function()
+  diagnostic_jump(-1)
+end, { desc = "Previous diagnostic" })
+
+local format_group = vim.api.nvim_create_augroup("dev-lsp-format", { clear = true })
+
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("dev-lsp-attach", { clear = true }),
   callback = function(event)
-    local format_sync_grp = vim.api.nvim_create_augroup("RustaceanFormat", {})
-    vim.api.nvim_create_autocmd("BufWritePre", {
-      buffer = vim.api.nvim_get_current_buf(),
-      callback = function()
-        vim.lsp.buf.format()
-      end,
-      group = format_sync_grp,
-    })
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, { silent = true, buffer = vim.api.nvim_get_current_buf() })
+    local buf = event.buf
+    local client = vim.lsp.get_client_by_id(event.data.client_id)
 
-    local function show_float(_, bufnr)
-      vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+    -- Format on save: one autocmd per buffer, only when a server can format
+    if client and client:supports_method("textDocument/formatting", buf) then
+      vim.api.nvim_clear_autocmds({ group = format_group, buf = buf })
+      vim.api.nvim_create_autocmd("BufWritePre", {
+        group = format_group,
+        buf = buf,
+        callback = function()
+          vim.lsp.buf.format({ bufnr = buf })
+        end,
+      })
     end
 
-    vim.keymap.set("n", "]x", function()
-      vim.diagnostic.jump({ count = 1, on_jump = show_float })
-    end, { desc = "Next warning" })
-
-    vim.keymap.set("n", "[x", function()
-      vim.diagnostic.jump({ count = -1, on_jump = show_float })
-    end, { desc = "Previous warning" })
-
-    vim.keymap.set("i", "<M-CR>", vim.lsp.buf.code_action, { desc = "Code Actions" })
-    vim.keymap.set("", "<M-CR>", vim.lsp.buf.code_action, { desc = "Code Actions" })
-
+    local fzf = require("fzf-lua")
     local map = function(keys, func, desc, mode)
       mode = mode or { "n", "v" }
-      vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = "LSP: " .. desc })
+      vim.keymap.set(mode, keys, func, { buf = buf, desc = "LSP: " .. desc })
     end
 
-    map("gd", require("fzf-lua").lsp_definitions, "[G]oto [D]efinition")
-    map("gI", require("fzf-lua").lsp_implementations, "[G]oto [I]mplementation")
-    map("<leader>dd", require("fzf-lua").lsp_document_diagnostics, "[D]ocument [D]iagnostics")
-    map("<leader>fd", require("fzf-lua").lsp_workspace_diagnostics, "[F]ind [D]iagnostics")
-    map("<leader>fr", require("fzf-lua").lsp_references, "[F]ind [R]eferences")
-    map("<leader>fI", require("fzf-lua").lsp_implementations, "[F]ind [I]mplementations")
-    map("<leader>fi", require("fzf-lua").lsp_incoming_calls, "[F]ind [I]ncoming calls")
-    map("<leader>fo", require("fzf-lua").lsp_outgoing_calls, "[F]ind [O]utgoing calls")
-    map("<leader>ds", require("fzf-lua").lsp_document_symbols, "[D]ocument [S]ymbols")
-    map("<leader>ft", require("fzf-lua").lsp_workspace_symbols, "[W]orkspace [S]ymbols")
+    map("K", vim.lsp.buf.hover, "Hover", "n")
+    map("<M-CR>", vim.lsp.buf.code_action, "Code Actions", { "n", "v", "i" })
+
+    map("gd", fzf.lsp_definitions, "[G]oto [D]efinition")
+    map("gI", fzf.lsp_implementations, "[G]oto [I]mplementation")
+    map("<leader>dd", fzf.lsp_document_diagnostics, "[D]ocument [D]iagnostics")
+    map("<leader>fd", fzf.lsp_workspace_diagnostics, "[F]ind [D]iagnostics")
+    map("<leader>fr", fzf.lsp_references, "[F]ind [R]eferences")
+    map("<leader>fI", fzf.lsp_implementations, "[F]ind [I]mplementations")
+    map("<leader>fi", fzf.lsp_incoming_calls, "[F]ind [I]ncoming calls")
+    map("<leader>fo", fzf.lsp_outgoing_calls, "[F]ind [O]utgoing calls")
+    map("<leader>ds", fzf.lsp_document_symbols, "[D]ocument [S]ymbols")
+    map("<leader>ft", fzf.lsp_workspace_symbols, "Workspace Symbols")
     map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
-    map("<leader>rr", require("fzf-lua").lsp_code_actions, "Code Actions")
+    map("<leader>rr", fzf.lsp_code_actions, "Code Actions")
     map("<leader>cf", vim.lsp.buf.format, "[C]ode [F]ormat", { "n", "x" })
     map("gD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
   end,
@@ -52,54 +68,56 @@ return {
   -- { "folke/which-key.nvim", lazy = true },
   { -- Adds git related signs to the gutter, as well as utilities for managing changes
     "lewis6991/gitsigns.nvim",
-    config = function()
-      local gitsigns = require('gitsigns')
+    opts = {
+      on_attach = function(bufnr)
+        local gitsigns = require('gitsigns')
 
-      local function map(mode, l, r, desc)
-        vim.keymap.set(mode, l, r, { buffer = bufnr, desc = "git [h]unks: " .. desc })
-      end
-
-      -- Navigation
-      map('n', ']h', function()
-        if vim.wo.diff then
-          vim.cmd.normal({ ']h', bang = true })
-        else
-          gitsigns.nav_hunk('next')
+        local function map(mode, l, r, desc)
+          vim.keymap.set(mode, l, r, { buf = bufnr, desc = "git [h]unks: " .. desc })
         end
-      end, "next")
 
-      map('n', '[h', function()
-        if vim.wo.diff then
-          vim.cmd.normal({ '[h', bang = true })
-        else
-          gitsigns.nav_hunk('prev')
-        end
-      end, "previous")
+        -- Navigation
+        map('n', ']h', function()
+          if vim.wo.diff then
+            vim.cmd.normal({ ']c', bang = true })
+          else
+            gitsigns.nav_hunk('next')
+          end
+        end, "next")
 
-      -- Actions
-      map('n', '<leader>hs', gitsigns.stage_hunk, "[s]tage")
-      map('n', '<leader>hr', gitsigns.reset_hunk, "[r]eset")
+        map('n', '[h', function()
+          if vim.wo.diff then
+            vim.cmd.normal({ '[c', bang = true })
+          else
+            gitsigns.nav_hunk('prev')
+          end
+        end, "previous")
 
-      map('v', '<leader>hs', function()
-        gitsigns.stage_hunk({ vim.fn.line('.'), vim.fn.line('v') })
-      end, "[s]tage")
+        -- Actions
+        map('n', '<leader>hs', gitsigns.stage_hunk, "[s]tage")
+        map('n', '<leader>hr', gitsigns.reset_hunk, "[r]eset")
 
-      map('v', '<leader>hr', function()
-        gitsigns.reset_hunk({ vim.fn.line('.'), vim.fn.line('v') })
-      end, "[r]eset")
+        map('v', '<leader>hs', function()
+          gitsigns.stage_hunk({ vim.fn.line('.'), vim.fn.line('v') })
+        end, "[s]tage")
 
-      map('n', '<leader>hR', gitsigns.reset_buffer, "[R]eset buffer")
-      map('n', '<leader>hp', gitsigns.preview_hunk, "[p]review")
-      map('n', '<leader>hi', gitsigns.preview_hunk_inline, "preview [i]line")
+        map('v', '<leader>hr', function()
+          gitsigns.reset_hunk({ vim.fn.line('.'), vim.fn.line('v') })
+        end, "[r]eset")
 
-      map('n', '<leader>hd', gitsigns.diffthis, "[d]iff")
+        map('n', '<leader>hR', gitsigns.reset_buffer, "[R]eset buffer")
+        map('n', '<leader>hp', gitsigns.preview_hunk, "[p]review")
+        map('n', '<leader>hi', gitsigns.preview_hunk_inline, "preview [i]line")
 
-      map('n', '<leader>hQ', function() gitsigns.setqflist('all') end, "set [Q]flist all")
-      map('n', '<leader>hq', gitsigns.setqflist, "set [q]flist")
+        map('n', '<leader>hd', gitsigns.diffthis, "[d]iff")
 
-      -- Toggles
-      map('n', '<leader>hw', gitsigns.toggle_word_diff, "toggle [w]ord diff")
-    end,
+        map('n', '<leader>hQ', function() gitsigns.setqflist('all') end, "set [Q]flist all")
+        map('n', '<leader>hq', gitsigns.setqflist, "set [q]flist")
+
+        -- Toggles
+        map('n', '<leader>hw', gitsigns.toggle_word_diff, "toggle [w]ord diff")
+      end,
+    },
   },
   {
     "f-person/git-blame.nvim",
@@ -116,7 +134,7 @@ return {
         function()
           require("gitblame").toggle()
         end,
-        { desc = "[g]it [b]lame" },
+        desc = "[g]it [b]lame",
       },
     },
   },
@@ -154,23 +172,22 @@ return {
   },
   {
     "williamboman/mason.nvim",
-    config = function()
-      require("mason").setup({})
-    end,
+    opts = {},
   },
   {
     "williamboman/mason-lspconfig.nvim",
+    dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig" },
+    -- servers are enabled explicitly below; rust-analyzer belongs to rustaceanvim
+    opts = { automatic_enable = false },
   },
   {
     "neovim/nvim-lspconfig",
+    dependencies = { "williamboman/mason.nvim" }, -- mason puts the servers on $PATH
     config = function()
       vim.lsp.enable("gopls")
       vim.lsp.enable("lua_ls")
       vim.lsp.enable("clangd")
       vim.lsp.enable("zls")
-      vim.lsp.enable("vtsls")
-      vim.lsp.enable("yamlls")
-      vim.lsp.enable("bashls")
     end,
   },
   {

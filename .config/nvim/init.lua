@@ -1,22 +1,18 @@
-require("config.lazy")
--- disable netrw at the very start of your init.lua
+-- disable netrw (neo-tree is the file explorer); must be set before plugins load
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
--- optionally enable 24-bit colour
-vim.opt.termguicolors = true
+-- old API names that some plugins still call, mapped to their replacements
+require("compat")
 
--- OR setup with some options
+-- options first, so plugins see them when they are set up
 require("set")
 require("opts")
+require("config.lazy")
 
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 vim.keymap.set('n', ']b', '<cmd>bn<CR>', { desc = "Next buffer" })
 vim.keymap.set('n', '[b', '<cmd>bp<CR>', { desc = "Previous buffer" })
 
-
---require("mason").setup()
-
-if vim.lsp.inlay_hint then
-  vim.lsp.inlay_hint.enable(true, { 0 })
-end
+-- inlay hints in every buffer whose server supports them
+vim.lsp.inlay_hint.enable(true)

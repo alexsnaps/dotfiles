@@ -9,7 +9,8 @@ return {
       floats = "transparent",
     },
   },
-  init = function()
-    vim.cmd.colorscheme 'tokyonight-moon'
+  config = function(_, opts)
+    require("tokyonight").setup(opts)
+    vim.cmd.colorscheme("tokyonight-moon")
   end,
 }

@@ -48,6 +48,16 @@ setopt hist_reduce_blanks
 # Each one is also linked into ~/.local/bin so that git, nvim and scripts find
 # it outside an interactive shell. Their shell init is generated once, at
 # install/update time, instead of on every start.
+
+# The release build for this machine, for the tools whose assets zinit cannot
+# tell apart by itself.
+case $OSTYPE:$CPUTYPE in
+  darwin*:arm64)  release_target=aarch64-apple-darwin ;;
+  darwin*)        release_target=x86_64-apple-darwin ;;
+  *:aarch64)      release_target=aarch64-unknown-linux-gnu ;;
+  *)              release_target=x86_64-unknown-linux-gnu ;;
+esac
+
 zinit ice as"command" from"gh-r" \
   atclone'ln -sf "$PWD/starship" ~/.local/bin/starship; ./starship init zsh > init.zsh; ./starship completions zsh > _starship' \
   atpull"%atclone" src"init.zsh"
@@ -58,7 +68,7 @@ zinit ice as"command" from"gh-r" \
   atpull"%atclone" src"init.zsh" nocompile'!'
 zinit light ajeetdsouza/zoxide
 
-zinit ice as"command" from"gh-r" bpick"*x86_64-unknown-linux-gnu*" mv"delta*/delta -> delta" \
+zinit ice as"command" from"gh-r" bpick"*$release_target*" mv"delta*/delta -> delta" \
   atclone'ln -sf "$PWD/delta" ~/.local/bin/delta; ./delta --generate-completion zsh > _delta' \
   atpull"%atclone"
 zinit light dandavison/delta
@@ -112,10 +122,11 @@ zstyle ':fzf-tab:complete:(nvim|vi|bat|cat|ls|eza):*' fzf-preview \
 # History search with directory, exit status and duration. Loaded after fzf so
 # that it owns Ctrl-R; Up stays the prefix search from above. Local only: it
 # talks to no server unless you run `atuin register` / `atuin login`.
-zinit ice as"command" from"gh-r" bpick"atuin-x86_64-unknown-linux-gnu.tar.gz" mv"atuin*/atuin -> atuin" \
+zinit ice as"command" from"gh-r" bpick"atuin-$release_target.tar.gz" mv"atuin*/atuin -> atuin" \
   atclone'ln -sf "$PWD/atuin" ~/.local/bin/atuin; ./atuin init zsh --disable-up-arrow > init.zsh; ./atuin gen-completions --shell zsh > _atuin' \
   atpull"%atclone" src"init.zsh"
 zinit light atuinsh/atuin
+unset release_target
 bindkey -M vicmd '^r' atuin-search-vicmd # normal mode too (fzf had it)
 
 # Transient prompt ------------------------------------------------------------------
@@ -184,3 +195,25 @@ function y() {
   fi
   rm -f -- "$tmp"
 }
+
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=(/Users/alxs/.docker/completions $fpath)
+autoload -Uz compinit
+(( ${+_comps[docker]} )) || compinit
+# End of Docker CLI completions
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/alxs/.local/bin:$PATH"
+
+# pnpm
+export PNPM_HOME='/Users/alxs/Library/pnpm'
+case ":$PATH:" in
+  ":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end

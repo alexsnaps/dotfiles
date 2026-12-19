@@ -1,0 +1,104 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Two lines: where you are on the left, what just happened and which
+# toolchain is in play on the right; then the prompt character, which also
+# shows the vi mode (❯ insert, ❮ normal).
+format = """
+$os$directory$git_branch$git_state$git_status\
+$fill\
+$status$cmd_duration$jobs$rust$golang$zig$c$lua$container$direnv
+$character"""
+
+add_newline = true
+palette = 'tokyonight_moon'
+
+[palettes.tokyonight_moon]
+blue = '#82aaff'
+cyan = '#86e1fc'
+green = '#c3e88d'
+magenta = '#c099ff'
+red = '#ff757f'
+yellow = '#ffc777'
+comment = '#636da6'
+
+[fill]
+symbol = ' '
+
+[os]
+disabled = false
+style = 'comment'
+
+[os.symbols]
+Fedora = "\uf30a "
+Macos = "\uf179 "
+Ubuntu = "\uf31b "
+Debian = "\uf306 "
+Arch = "\uf303 "
+
+[directory]
+style = 'bold blue'
+truncation_length = 4
+truncation_symbol = '…/'
+read_only = " \uf023"
+
+[git_branch]
+symbol = "\uf418 "
+style = 'magenta'
+format = '[$symbol$branch(:$remote_branch)]($style) '
+
+[git_state]
+style = 'yellow'
+
+[git_status]
+style = 'yellow'
+
+[status]
+disabled = false
+symbol = '✘'
+style = 'red'
+format = '[$symbol $status]($style) '
+
+[cmd_duration]
+min_time = 3_000
+style = 'comment'
+format = '[$duration]($style) '
+
+[jobs]
+style = 'cyan'
+
+# Toolchains: only inside a project of that language, version without the "via".
+[rust]
+symbol = "\ue7a8 "
+style = 'red'
+format = '[$symbol($version )]($style)'
+
+[golang]
+symbol = "\ue627 "
+style = 'cyan'
+format = '[$symbol($version )]($style)'
+
+[zig]
+symbol = "\ue6a9 "
+style = 'yellow'
+format = '[$symbol($version )]($style)'
+
+[c]
+symbol = "\ue61e "
+style = 'blue'
+format = '[$symbol($version )]($style)'
+
+[lua]
+symbol = "\ue620 "
+style = 'blue'
+format = '[$symbol($version )]($style)'
+
+[container]
+style = 'comment'
+
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'
+vimcmd_symbol = '[❮](bold blue)'
+vimcmd_visual_symbol = '[❮](bold magenta)'
+vimcmd_replace_symbol = '[❮](bold yellow)'
+vimcmd_replace_one_symbol = '[❮](bold yellow)'

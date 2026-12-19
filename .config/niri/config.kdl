@@ -32,15 +32,22 @@ input {
     // Niri has built-in 3-finger workspace / column swipes; nothing to configure.
 }
 
+gestures {
+    hot-corners {
+        off
+    }
+}
+
 // Monitors (from hyprland.conf monitor= lines)
 output "eDP-1" {
     mode "2880x1800@120"
     scale 1.5
+    variable-refresh-rate
 }
 
 output "DP-1" {
-    mode "5120x2160@59.985"
-    scale 1.5
+    mode "5120x2160@165.058"
+    scale 1.33333
 }
 
 output "DP-3" {
@@ -69,19 +76,19 @@ cursor {
 
 layout {
     // Hyprland: gaps_in 5, gaps_out 10 → inner gaps 5 + 5px struts on every edge
-    gaps 5
+    gaps 2 
+    background-color "#00000000"
 
     struts {
-        left 5
-        right 5
-        top 5
-        bottom 5
+        left 3 
+        right 3
+        top 3
+        bottom 3
     }
 
     center-focused-column "never"
 
     preset-column-widths {
-        proportion 0.25
         proportion 0.33333
         proportion 0.5
         proportion 0.66667
@@ -95,7 +102,7 @@ layout {
     }
 
     border {
-        width 2
+        width 1.5
         // col.active_border = rgba(86e1fcee) rgba(3e68d7ee) 45deg
         active-gradient from="#86e1fcee" to="#3e68d7ee" angle=45
         // col.inactive_border = rgba(545c7eaa)
@@ -112,13 +119,40 @@ layout {
     }
 }
 
+overview {
+    //backdrop-color "#00000000"
+}
+
+recent-windows {
+    highlight {
+        active-color "#7aa2f7"
+        urgent-color "#bb9af7"
+        padding 30
+        corner-radius 13
+    }
+}
+
+layer-rule {
+    match namespace="^quickshell$"
+    place-within-backdrop true
+}
+
+// Optional: If you use a blurred wallpaper layer
+layer-rule {
+    //match namespace="dms:blurwallpaper"
+    match namespace="niribg"
+    place-within-backdrop true
+}
+
 // Autostart (from exec-once). Portal/dbus env setup is handled by the niri session itself.
-spawn-at-startup "qs" "-c" "noctalia-shell"
+spawn-sh-at-startup "~/.cargo/bin/niribg daemon"
+// spawn-at-startup "dms" "run"
 spawn-sh-at-startup "~/.cargo/bin/xremap --device \"Keyboardio Atreus\" ~/.config/xremap/atreus.yml --watch"
 spawn-at-startup "protonmail-bridge" "--no-window" "--software-renderer"
 spawn-at-startup "openrgb" "--startminimized"
 // Wallpaper (hyprpaper is Hyprland-only; -m fill matches hyprpaper's cover fit_mode)
-spawn-at-startup "swaybg" "-i" "/home/alxs/Pictures/Wallpapers/cyberpunk.jpg" "-m" "fill"
+//spawn-at-startup "swaybg" "-i" "/home/alxs/Pictures/Wallpapers/cyberpunk.jpg" "-m" "fill"
+spawn-at-startup "hypridle" 
 
 hotkey-overlay {
     skip-at-startup
@@ -132,29 +166,31 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 animations {
     // Niri's defaults are close in spirit to the Hyprland easeOutQuint set.
+    overview-open-close {
+        duration-ms 400
+    }
 }
 
 // Rounded corners for all windows (Hyprland rounding = 20)
 window-rule {
-    geometry-corner-radius 20
+    geometry-corner-radius 13
     clip-to-geometry true
 }
 
 // Hyprland inactive_opacity = 0.75
 window-rule {
     match is-active=false
-    opacity 0.75
-}
-
-// windowrule opacity overrides (active is 1.0 in all of them, so only inactive matters)
-window-rule {
-    match app-id=r#"^com\.mitchellh\.ghostty$"# is-active=false
-    opacity 0.5
+    opacity 0.65
+    background-effect {
+        blur true
+    }
 }
 
 window-rule {
-    match app-id=r#"^org\.mozilla\.firefox$"# is-active=false
-    opacity 0.6
+    match app-id="com.mitchellh.ghostty" is-active=true
+    background-effect {
+        blur true
+    }
 }
 
 window-rule {
@@ -181,12 +217,11 @@ window-rule {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // Programs ($terminal, $fileManager, $menu, $ipc from hyprland.conf)
     Mod+Return hotkey-overlay-title="Terminal: ghostty" { spawn "ghostty"; }
     Mod+E hotkey-overlay-title="File browser: rofi" { spawn "rofi" "-show" "filebrowser"; }
-    Mod+Escape hotkey-overlay-title="Launcher: noctalia" { spawn "qs" "-c" "noctalia-shell" "ipc" "call" "launcher" "toggle"; }
-    Mod+Alt+S hotkey-overlay-title="Control center: noctalia" { spawn "qs" "-c" "noctalia-shell" "ipc" "call" "controlCenter" "toggle"; }
-    Mod+Alt+Q hotkey-overlay-title="Session menu: noctalia" { spawn "qs" "-c" "noctalia-shell" "ipc" "call" "sessionMenu" "toggle"; }
+    Mod+Escape hotkey-overlay-title="Launcher" { spawn "dms" "ipc" "launcher" "toggle"; }
+    Mod+Alt+S hotkey-overlay-title="Control center" { spawn "dms" "ipc" "settings" "toggle"; }
+    Mod+Alt+Q hotkey-overlay-title="Session menu" { spawn "dms" "ipc" "powermenu" "toggle"; }
     Mod+Alt+Z hotkey-overlay-title="Lock screen: hyprlock" { spawn "hyprlock"; }
 
     Mod+Alt+C repeat=false { close-window; }
@@ -316,3 +351,7 @@ binds {
     Mod+Shift+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Mod+Shift+P { power-off-monitors; }
 }
+
+include "dms/cursor.kdl"
+
+include "dms/windowrules.kdl"

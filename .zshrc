@@ -144,6 +144,13 @@ zle-line-init() {
 }
 zle -N zle-line-init
 
+# Ghostty shell integration inside herdr ----------------------------------------------
+# Ghostty only injects this into shells it starts itself, not into herdr's panes.
+# It gives the vi-mode cursor (bar in insert, block in normal), prompt marks and titles.
+if [[ -n $HERDR_ENV && -r $GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration ]]; then
+  source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
+fi
+
 # Widget plugins --------------------------------------------------------------------
 # Loaded right after the first prompt is drawn ("turbo"), so the prompt never
 # waits for them. Order matters: fzf-tab first, then the two that wrap every

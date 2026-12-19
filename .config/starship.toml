@@ -130,10 +130,14 @@ symbol = " "
 style = "bg:#4fd6be fg:#1e2030"
 format = '[ $symbol ($version) ]($style)'
 
+# Only in a Java project root (build file or pinned JDK), not wherever a stray
+# .jar or .class file happens to sit.
 [java]
-symbol = " "
+symbol = "\ue256 "
 style = "bg:#4fd6be fg:#1e2030"
 format = '[ $symbol ($version) ]($style)'
+detect_extensions = []
+detect_files = ["pom.xml", "build.gradle", "build.gradle.kts", "build.sbt", ".java-version", ".sdkmanrc"]
 
 [jj_bookmark]
 symbol = ""

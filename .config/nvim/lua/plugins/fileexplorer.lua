@@ -13,7 +13,7 @@ return {
   },
   opts = {
     window = {
-      width = 35,
+      width = 30,
     },
     filesystem = {
       filtered_items = {
@@ -32,8 +32,8 @@ return {
       "document_symbols",
     },
     source_selector = {
-      winbar = true, -- toggle to show selector on winbar
-      statusline = false, -- toggle to show selector on statusline
+      winbar = true,                         -- toggle to show selector on winbar
+      statusline = false,                    -- toggle to show selector on statusline
       show_scrolled_off_parent_node = false, -- this will replace the tabs with the parent path
       -- of the top visible node when scrolled down.
       sources = {
@@ -56,7 +56,7 @@ return {
       padding = 0, -- can be int or table
       -- padding = { left = 2, right = 0 },
       -- separator = "▕", -- can be string or table, see below
-      separator = { left = "▏", right= "▕" },
+      separator = { left = "▏", right = "▕" },
       -- separator = { left = "/", right = "\\", override = nil },     -- |/  a  \/  b  \/  c  \...
       -- separator = { left = "/", right = "\\", override = "right" }, -- |/  a  \  b  \  c  \...
       -- separator = { left = "/", right = "\\", override = "left" },  -- |/  a  /  b  /  c  /...
@@ -74,4 +74,3 @@ return {
     },
   },
 }
-

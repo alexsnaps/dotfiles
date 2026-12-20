@@ -1,6 +1,6 @@
 # Pastel Powerline preset (starship preset pastel-powerline), recoloured with
 # the tokyonight-moon palette to match nvim:
-#   magenta #c099ff  user          teal  #4fd6be  toolchain
+#   magenta #c099ff  user(@host)   teal  #4fd6be  toolchain
 #   blue    #82aaff  directory     green #c3e88d  docker context
 #   cyan    #86e1fc  git           dark  #2f334d  clock
 # Text on the bright segments is the theme's dark background (#1e2030).
@@ -15,6 +15,8 @@ format = """
 [](#c099ff)\
 $os\
 $username\
+$hostname\
+[ ](bg:#c099ff)\
 [](bg:#82aaff fg:#c099ff)\
 $directory\
 [](fg:#82aaff bg:#86e1fc)\
@@ -54,8 +56,14 @@ $character\
 show_always = true
 style_user = "bg:#c099ff fg:#1e2030"
 style_root = "bg:#c099ff fg:#1e2030"
-format = '[$user ]($style)'
+format = '[$user]($style)'
 disabled = false
+
+# Only in a remote (SSH) session: user@host instead of just user.
+[hostname]
+ssh_only = true
+style = "bg:#c099ff fg:#1e2030"
+format = '[@$hostname]($style)'
 
 # An alternative to the username module which displays a symbol that
 # represents the current operating system

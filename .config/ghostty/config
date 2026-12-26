@@ -22,7 +22,7 @@
 # # separated by equals signs.
 #font-family = Hasklug Nerd Font Mono
 font-family = CaskaydiaCove Nerd Font
-font-size = 11
+font-size = 10
 font-style = SemiLight
 font-style-italic = SemiLight Italic
 font-style-bold = SemiLight Bold
@@ -30,11 +30,11 @@ font-style-bold-italic = SemiLight Bold Italic
 #theme = catppuccin-mocha
 #theme = Nord
 theme = TokyoNight Moon
-background-opacity = 0.9
+background-opacity = 0.85
 background-blur=20
 #command = tmux new -As0
 split-divider-color = #DDDDDD
-unfocused-split-opacity = 0.85
+unfocused-split-opacity = 0.8
 
 keybind = shift+up=scroll_page_up
 keybind = shift+down=scroll_page_down

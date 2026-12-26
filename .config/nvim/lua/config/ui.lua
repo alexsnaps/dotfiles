@@ -40,6 +40,23 @@ local function dashboard_footer()
   }
 end
 
+-- Rust module directories (`foo/mod.rs`, or `foo/` next to `foo.rs`) get their own
+-- icon. mini.icons only sees a directory's name, so it can't tell.
+local function explorer_format(item, picker)
+  local ret = Snacks.picker.format.file(item, picker)
+  local path = item.dir and Snacks.picker.util.path(item)
+  if path and (vim.uv.fs_stat(path .. '/mod.rs') or vim.uv.fs_stat(path .. '.rs')) then
+    local glyph, hl = '\u{F107F}', 'MiniIconsOrange' -- md-folder_cog
+    for _, chunk in ipairs(ret) do
+      if chunk.virtual then -- the icon is the only virtual chunk in the explorer
+        chunk[1], chunk[2] = Snacks.picker.util.align(glyph, 2), hl
+        break
+      end
+    end
+  end
+  return ret
+end
+
 require('snacks').setup({
   bigfile = { enabled = true },
   dashboard = {
@@ -83,6 +100,7 @@ require('snacks').setup({
   picker = {
     sources = {
       explorer = {
+        format = explorer_format,
         layout = { preset = 'sidebar', layout = { width = 30 } },
         win = {
           list = { keys = { ['\\'] = 'close' } },
